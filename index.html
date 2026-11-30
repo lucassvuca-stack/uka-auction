@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5d4037">
+<title>UKA AUCTION</title>
+<meta name="apple-mobile-web-app-title" content="UKA AUCTION">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#f6f3f1;--card:#fff;--ink:#1d1714;--mut:#6d625c;--line:#e6dfdb;--br:#5d4037;--br2:#efe7e3;--gold:#c9a227;--grn:#187a43;--grn2:#e5f5ec;--amb:#9a5c00;--amb2:#fff4dc;--red:#c8231b;--red2:#fdeceb;--blue:#1d3fa6;--blue2:#e7ecfa}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit}
+button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button.pri,.btn.pri{background:var(--br);border-color:var(--br);color:#fff}
+button.sm,.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
+button:disabled{opacity:.55;cursor:default}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;min-height:40px}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600}
+label input,label select{margin-top:4px;color:var(--ink);font-weight:400}
+header.top{background:var(--br);color:#fff;padding:12px 16px calc(0px);position:sticky;top:0;z-index:20;padding-top:calc(12px + env(safe-area-inset-top))}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand small{display:block;font-weight:500;letter-spacing:3px;font-size:10px;opacity:.85}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+nav.tabs button{background:transparent;border:0;color:#f3e9e4;border-radius:10px 10px 0 0;padding:9px 14px;white-space:nowrap;min-height:0}
+nav.tabs button.on{background:var(--bg);color:var(--br)}
+main{max-width:1180px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:18px;margin:0 0 8px}
+.sub{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border-radius:999px;padding:6px 12px;min-height:34px;font-size:13px}
+.chip.on{background:var(--br);color:#fff;border-color:var(--br)}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-grn{background:var(--grn2);color:var(--grn)}.t-amb{background:var(--amb2);color:var(--amb)}.t-red{background:var(--red2);color:var(--red)}.t-gold{background:#fbf1cf;color:#7a5d00}.t-mut{background:#eee;color:#555}.t-blue{background:var(--blue2);color:var(--blue)}
+.leis{display:grid;gap:10px}
+.lei{display:flex;gap:12px;align-items:center;cursor:pointer}
+.lei .flag{font-size:28px}
+.lei .cd{margin-left:auto;text-align:right;font-weight:700;color:var(--br);font-size:13px;flex:none;max-width:80px}
+.lei.past{opacity:.6}
+.lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.lot{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.lot.top{border:2px solid var(--gold)}
+.ph{position:relative;aspect-ratio:16/10;background:#e9e2de;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .n{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;font-size:14px}
+.ph .fav{position:absolute;right:8px;top:8px;background:#fff;border-radius:50%;width:38px;height:38px;min-height:0;padding:0;font-size:19px;border:0;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.ph .tp{position:absolute;left:8px;bottom:8px}
+.lb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.lb h3{margin:0;font-size:16px;line-height:1.25}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}
+.nums b{font-size:15px}
+.nums div span{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.av{font-size:12px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.filt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.bar{position:sticky;top:96px;z-index:10;background:var(--bg);padding:6px 0 8px}
+#ov{position:fixed;inset:0;background:rgba(20,12,8,.5);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:20px 10px}
+#ov.on{display:flex}
+#box{background:#fff;border-radius:16px;max-width:640px;width:100%;padding:16px;margin:auto 0}
+.big{font-size:26px;font-weight:800}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.ln:last-child{border-bottom:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1714;color:#fff;border-radius:12px;padding:10px 16px;z-index:80;max-width:92vw;font-size:14px}
+.login{max-width:380px;margin:8vh auto;padding:22px}
+.login img{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+@media(max-width:600px){.lots{grid-template-columns:1fr}.bar{top:92px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="ov"><div id="box"></div></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const C=window.AUC_CONFIG;const sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAISES={PT:{f:'🇵🇹',n:'Portugal',cur:'EUR',loc:'pt-PT'},AU:{f:'🇦🇺',n:'Austrália',cur:'AUD',loc:'en-AU'},BR:{f:'🇧🇷',n:'Brasil',cur:'BRL',loc:'pt-BR'}};
+const money=(v,p)=>v==null||v===''||isNaN(+v)?'—':(+v).toLocaleString((PAISES[p]||PAISES.PT).loc,{style:'currency',currency:(PAISES[p]||PAISES.PT).cur,maximumFractionDigits:0});
+const kmf=v=>v==null?'':(+v).toLocaleString('pt-BR')+' km';
+const pct=v=>v==null||!isFinite(v)?'—':Math.round(v*100)+'%';
+function toast(t,ms=3200){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
+function modal(h){$('#box').innerHTML=h;$('#ov').classList.add('on')}
+function closeModal(){$('#ov').classList.remove('on');$('#box').innerHTML=''}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))closeModal()});
+
+const S={me:null,cfg:{},leiloes:[],lotes:[],fav:[],filtros:{},tab:'leiloes',pais:'todos',lei:null,membros:null,sess:null};
+const fmtData=(iso,tz)=>{try{return new Date(iso).toLocaleString('pt-BR',{timeZone:tz||undefined,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return new Date(iso).toLocaleString('pt-BR')}};
+const fmtLocal=iso=>new Date(iso).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function falta(iso){const ms=new Date(iso)-Date.now();if(ms<=0)return ms>-3*3600e3?'acontecendo':'encerrado';const m=Math.round(ms/60000);if(m<60)return `em ${m} min`;const h=Math.floor(m/60);if(h<48)return `em ${h}h${String(m%60).padStart(2,'0')}`;return `em ${Math.round(h/24)} dias`}
+
+/* ---------- contas ---------- */
+function conta(l,lance){const c=S.cfg[l.pais]||{};const L=+lance||0,V=+l.venda_estimada||0;const com=L*(+c.comissao||0),ivaC=c.iva_comissao?com*(+c.iva||0):0;
+ const fixos=(+c.taxa_fixa||0)+(+c.documentos||0)+(+c.preparacao||0),rep=+l.reparos||0;const custo=L+com+ivaC+fixos+rep;
+ const ivaM=c.regime_venda==='margem'&&V>L+com+ivaC?(V-(L+com+ivaC))*(+c.iva||0)/(1+(+c.iva||0)):0;const lucro=V?V-custo-ivaM:null;
+ return{L,com,ivaC,fixos,rep,custo,ivaM,lucro,roi:lucro!=null&&custo?lucro/custo:null,V,c}}
+const NOTA={verde:['🟢 Boa compra','t-grn'],amarelo:['🟡 Atenção','t-amb'],vermelho:['🔴 Evitar','t-red']};
+
+/* ---------- dados ---------- */
+async function carregar(silent){const{data,error}=await sb.rpc('auc_app_dados');if(error){if(/sem acesso/i.test(error.message)){S.semAcesso=true;render();return}if(!silent)toast('Erro ao carregar: '+error.message);return}
+ S.semAcesso=false;S.me=data.me;S.cfg={};(data.config||[]).forEach(c=>S.cfg[c.pais]=c);S.leiloes=data.leiloes||[];S.lotes=data.lotes||[];
+ if(!S.prefsLidas){S.fav=(data.prefs&&data.prefs.favoritos)||[];S.filtros=(data.prefs&&data.prefs.filtros)||{};S.prefsLidas=true}
+ S.atual=new Date();render()}
+let tSave;function salvarPrefs(){clearTimeout(tSave);tSave=setTimeout(()=>sb.rpc('auc_salvar_prefs',{f:S.filtros,fav:S.fav}).then(({error})=>{if(error)console.warn(error)}),700)}
+
+/* ---------- telas ---------- */
+function vLogin(msg){return `<div class="card login"><img src="icon.svg" alt=""><h1 style="text-align:center">UKA AUCTION</h1><p class="sub" style="text-align:center;margin-top:0">Leilões de carros com análise de revenda</p>
+ ${msg?`<p class="tag t-red" style="white-space:normal;display:block;padding:8px 12px;border-radius:10px">${esc(msg)}</p>`:''}
+ <form id="lf" style="display:grid;gap:10px;margin-top:10px"><label>E-mail<input name="e" type="email" autocomplete="username" required></label><label>Senha<input name="p" type="password" autocomplete="current-password" required></label><button class="pri" style="min-height:48px">Entrar</button></form>
+ <p class="sub" style="text-align:center">Não tem conta ou esqueceu a senha? Fale com o administrador.</p></div>`}
+function shell(inner){const t=[['leiloes','📅 Leilões'],['fav',`⭐ Favoritos${S.fav.length?' ('+S.fav.length+')':''}`],['conta','👤 Conta']];if(S.me&&S.me.admin)t.push(['membros','👥 Membros']);
+ return `<header class="top"><div class="row" style="justify-content:space-between"><div class="brand"><img src="icon.svg" alt=""><div>UKA<small>AUCTION</small></div></div><span class="sub" style="color:#f3e9e4">${S.atual?'atualizado '+S.atual.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</span></div>
+ <nav class="tabs">${t.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')}</nav></header><main>${inner}</main>`}
+function vLeiloes(){if(S.lei)return vLotes(S.leiloes.find(l=>l.id===S.lei));
+ const ps=Object.keys(PAISES);const L=S.leiloes.filter(l=>S.pais==='todos'||l.pais===S.pais);const fut=L.filter(l=>new Date(l.data_hora)>Date.now()-3*3600e3),pas=L.filter(l=>new Date(l.data_hora)<=Date.now()-3*3600e3).reverse();
+ const item=l=>{const ls=S.lotes.filter(x=>x.leilao_id===l.id),tp=ls.filter(x=>x.top).length,P=PAISES[l.pais]||{};return `<div class="card lei${new Date(l.data_hora)<Date.now()-3*3600e3?' past':''}" data-lei="${l.id}"><div class="flag">${P.f||''}</div><div><b>${esc(l.casa)}</b> · ${esc(l.nome)}<div class="sub">${fmtData(l.data_hora,l.tz)} (hora local)${l.tz&&l.tz!==Intl.DateTimeFormat().resolvedOptions().timeZone?' · '+fmtLocal(l.data_hora)+' no seu horário':''}</div><div class="row" style="gap:6px;margin-top:4px">${ls.length?`<span class="tag t-blue">${ls.length} carros</span>`:'<span class="tag t-mut">lotes ainda não publicados</span>'}${tp?`<span class="tag t-gold">🏆 ${tp} recomendados</span>`:''}</div></div><div class="cd">${falta(l.data_hora)}</div></div>`};
+ return `<h1>📅 Próximos leilões</h1><p class="sub" style="margin:0">Toque num leilão para ver os carros, as fotos e a nossa análise de cada um.</p>
+ <div class="chips">${['todos',...ps].map(k=>`<button class="chip${S.pais===k?' on':''}" data-pais="${k}">${k==='todos'?'Todos':PAISES[k].f+' '+PAISES[k].n}</button>`).join('')}</div>
+ <div class="leis">${fut.map(item).join('')||'<div class="card empty">Nenhum leilão agendado aqui por enquanto.</div>'}</div>
+ ${pas.length?`<h2 style="margin-top:18px">Últimos dias</h2><div class="leis">${pas.map(item).join('')}</div>`:''}`}
+const FDEF={q:'',bmin:'',bmax:'',anoMin:'',kmMax:'',comb:'',caixa:'',nota:'',top:false,ord:'lote'};
+function filtrosDe(p){return {...FDEF,...(S.filtros[p]||{})}}
+function aplicar(ls,f){let L=ls.filter(l=>{if(f.q&&!(l.carro+' '+l.lote).toLowerCase().includes(f.q.toLowerCase()))return false;if(f.bmin&&+l.valor_base<+f.bmin)return false;if(f.bmax&&(l.valor_base==null||+l.valor_base>+f.bmax))return false;if(f.anoMin&&+l.ano<+f.anoMin)return false;if(f.kmMax&&+l.km>+f.kmMax)return false;
+  if(f.comb&&!String(l.combustivel||'').toLowerCase().includes(f.comb.toLowerCase()))return false;if(f.caixa&&!String(l.caixa||'').toLowerCase().startsWith(f.caixa.toLowerCase().slice(0,4)))return false;if(f.nota&&l.nota!==f.nota)return false;if(f.top&&!l.top)return false;return true});
+ const k={lote:l=>+String(l.lote).replace(/\D/g,'')||0,roi:l=>-(conta(l,l.valor_base).roi??-9),lucro:l=>-(conta(l,l.valor_base).lucro??-1e9),preco:l=>+l.valor_base||1e12,ano:l=>-(+l.ano||0),km:l=>+l.km||1e12}[f.ord]||(l=>0);
+ return L.sort((a,b)=>k(a)-k(b))}
+function cardLote(l){const c=conta(l,l.valor_base),fav=S.fav.includes(l.id),N=NOTA[l.nota];return `<article class="lot${l.top?' top':''}" data-lote="${l.id}">
+ <div class="ph">${l.img?`<img src="${esc(l.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>🚗</span><span class="n">${esc(l.lote)}</span><button class="fav" data-fav="${l.id}" title="Favorito">${fav?'⭐':'☆'}</button>${l.top?'<span class="tp tag t-gold">🏆 Top 20</span>':''}</div>
+ <div class="lb"><h3>${esc(l.carro)}</h3><div class="sub">${[l.ano,kmf(l.km),l.combustivel,l.caixa].filter(Boolean).map(esc).join(' · ')}</div>
+ <div class="nums"><div><span>Valor base</span><b>${money(l.valor_base,l.pais)}</b></div><div><span>Revenda estimada</span><b>${money(l.venda_estimada,l.pais)}</b></div><div><span>Lucro no valor base</span><b class="${c.lucro>=0?'pos':'neg'}">${c.lucro==null||l.valor_base==null?'—':money(c.lucro,l.pais)}</b></div><div><span>Lance máximo</span><b>${money(l.lance_max,l.pais)}</b></div></div>
+ <div class="row" style="gap:6px">${N?`<span class="tag ${N[1]}">${N[0]}</span>`:''}${c.roi!=null&&l.valor_base!=null?`<span class="tag t-blue">ROI ${pct(c.roi)}</span>`:''}${l.preco_vendido?`<span class="tag t-mut">vendido ${money(l.preco_vendido,l.pais)}</span>`:''}</div>
+ ${l.avisos?`<div class="av">${esc(String(l.avisos).replace(/^IA:\s*/,''))}</div>`:''}</div></article>`}
+function vLotes(lei){if(!lei){S.lei=null;return vLeiloes()}const p=lei.pais,f=filtrosDe(p),todos=S.lotes.filter(x=>x.leilao_id===lei.id),L=aplicar(todos,f);
+ const combs=[...new Set(todos.map(x=>x.combustivel).filter(Boolean))];
+ return `<button class="sm" data-voltar>← Leilões</button><h1 style="margin-top:8px">${PAISES[p]?.f||''} ${esc(lei.casa)} · ${esc(lei.nome)}</h1>
+ <p class="sub" style="margin:0">${fmtData(lei.data_hora,lei.tz)} (hora local) · ${falta(lei.data_hora)}${lei.local?' · '+esc(lei.local):''}</p>
+ <div class="row" style="margin:8px 0">${lei.url?`<a class="btn sm" href="${esc(lei.url)}" target="_blank" rel="noopener">Abrir no site da leiloeira ↗</a>`:''}${Array.isArray(lei.taxas)&&lei.taxas.length?`<button class="sm" data-taxas="${lei.id}">💶 Taxas e custos</button>`:''}</div>
+ <div class="bar"><div class="card" style="padding:10px"><div class="row"><input data-f="q" value="${esc(f.q)}" placeholder="🔎 Buscar marca, modelo ou nº do lote" style="flex:1;min-width:180px"><select data-f="ord" style="width:auto"><option value="lote">Ordem do lote</option><option value="roi">Maior ROI</option><option value="lucro">Maior lucro</option><option value="preco">Menor preço</option><option value="ano">Mais novos</option><option value="km">Menos km</option></select><button class="sm${f.top?' pri':''}" data-ftop>🏆 Só recomendados</button><button class="sm" data-fmais>⚙️ Filtros</button></div>
+ <div class="filt" id="fmais" style="${S.fmais?'':'display:none'}"><label>Preço mín.<input data-f="bmin" type="number" inputmode="numeric" value="${esc(f.bmin)}"></label><label>Preço máx.<input data-f="bmax" type="number" inputmode="numeric" value="${esc(f.bmax)}"></label><label>Ano a partir de<input data-f="anoMin" type="number" inputmode="numeric" value="${esc(f.anoMin)}"></label><label>Km até<input data-f="kmMax" type="number" inputmode="numeric" value="${esc(f.kmMax)}"></label>
+ <label>Combustível<select data-f="comb"><option value="">Todos</option>${combs.map(c=>`<option${f.comb===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label><label>Caixa<select data-f="caixa"><option value="">Todas</option><option${f.caixa==='Manual'?' selected':''}>Manual</option><option${f.caixa==='Automática'?' selected':''}>Automática</option></select></label><label>Nossa nota<select data-f="nota"><option value="">Todas</option><option value="verde"${f.nota==='verde'?' selected':''}>🟢 Boa compra</option><option value="amarelo"${f.nota==='amarelo'?' selected':''}>🟡 Atenção</option><option value="vermelho"${f.nota==='vermelho'?' selected':''}>🔴 Evitar</option></select></label><label>&nbsp;<button class="sm" data-flimpa style="width:100%;margin-top:4px">Limpar filtros</button></label></div></div></div>
+ <p class="sub">${L.length} de ${todos.length} carros${f.top||f.q||f.bmin||f.bmax||f.anoMin||f.kmMax||f.comb||f.caixa||f.nota?' (filtrado)':''}. Os filtros ficam guardados na sua conta.</p>
+ ${todos.length?(L.length?`<div class="lots">${L.map(cardLote).join('')}</div>`:'<div class="card empty">Nenhum carro com esses filtros. <button class="sm" data-flimpa>Limpar filtros</button></div>'):'<div class="card empty">A leiloeira ainda não publicou os lotes deste leilão. Volte mais perto da data.</div>'}`}
+function vFav(){const L=S.lotes.filter(l=>S.fav.includes(l.id));return `<h1>⭐ Meus favoritos</h1><p class="sub" style="margin:0 0 12px">Toque na estrela de um carro para guardar aqui.</p>${L.length?`<div class="lots">${L.map(l=>{const lei=S.leiloes.find(x=>x.id===l.leilao_id);return `<div><p class="sub" style="margin:0 0 4px">${lei?esc(lei.casa)+' · '+fmtData(lei.data_hora,lei.tz):''}</p>${cardLote(l)}</div>`}).join('')}</div>`:'<div class="card empty">Nenhum favorito ainda.</div>'}`}
+function vConta(){return `<h1>👤 Minha conta</h1><div class="card" style="max-width:520px;display:grid;gap:10px"><div><b>${esc(S.me.nome||'')}</b><div class="sub">${esc(S.me.email||'')}${S.me.admin?' · administrador':''}</div></div>
+ <form id="pwf" style="display:grid;gap:8px"><label>Nova senha<input name="p" type="password" minlength="6" autocomplete="new-password" required></label><label>Repita a nova senha<input name="p2" type="password" minlength="6" autocomplete="new-password" required></label><button class="pri">Trocar senha</button></form>
+ <hr style="border:0;border-top:1px solid var(--line);width:100%"><p class="sub" style="margin:0">Para instalar no celular: no iPhone, Safari → Compartilhar → Adicionar à Tela de Início. No Android, Chrome → menu ⋮ → Instalar app.</p><button data-sair>Sair</button></div>`}
+function vMembros(){if(!S.me.admin)return '';if(!S.membros){sb.rpc('auc_membros_lista').then(({data,error})=>{if(error)return toast(error.message);S.membros=data||[];render()});return '<p class="sub">Carregando…</p>'}
+ return `<h1>👥 Membros</h1><p class="sub" style="margin:0 0 12px">Quem você cadastrar aqui entra no app com o e-mail e a senha que você definir.</p>
+ <div class="card" style="margin-bottom:12px"><h2>+ Nova pessoa</h2><form id="mf" class="filt" style="margin:0"><label>Nome<input name="nome" required></label><label>E-mail<input name="email" type="email" required></label><label>Senha inicial<input name="senha" minlength="6" required placeholder="mín. 6 caracteres"></label><label>&nbsp;<button class="pri" style="width:100%;margin-top:4px">Criar acesso</button></label></form></div>
+ <div class="card" style="overflow-x:auto"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Último acesso</th><th></th></tr></thead><tbody>${S.membros.map(m=>`<tr style="${m.ativo?'':'opacity:.5'}"><td><b>${esc(m.nome||'—')}</b>${m.ativo?'':' <span class="tag t-mut">sem acesso</span>'}</td><td>${esc(m.email)}</td><td class="sub">${m.ultimo_acesso?new Date(m.ultimo_acesso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'nunca entrou'}</td>
+ <td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="sm" data-msenha="${m.user_id}">🔑 Nova senha</button><button class="sm" data-mativo="${m.user_id}|${m.ativo?0:1}">${m.ativo?'Bloquear':'Liberar'}</button></div></td></tr>`).join('')||'<tr><td colspan="4" class="sub">Ninguém cadastrado ainda.</td></tr>'}</tbody></table></div>`}
+
+function render(){const r=$('#root');if(!S.sess){r.innerHTML=vLogin(S.loginMsg);return}
+ if(S.semAcesso){r.innerHTML=`<div class="card login"><img src="icon.svg" alt=""><h2 style="text-align:center">Sem acesso</h2><p style="text-align:center">Sua conta (${esc(S.sess.user.email)}) não tem acesso ao UKA AUCTION. Fale com o administrador.</p><button data-sair style="width:100%">Sair</button></div>`;return}
+ if(!S.me){r.innerHTML='<p class="empty">Carregando…</p>';return}
+ const y=window.scrollY;r.innerHTML=shell(S.tab==='fav'?vFav():S.tab==='conta'?vConta():S.tab==='membros'?vMembros():vLeiloes());const o=$('[data-f="ord"]');if(o)o.value=filtrosDe((S.leiloes.find(l=>l.id===S.lei)||{}).pais).ord;if(S.keepScroll)window.scrollTo(0,y);S.keepScroll=false}
+
+function detalhe(l){const lei=S.leiloes.find(x=>x.id===l.leilao_id)||{};const draw=lance=>{const c=conta(l,lance),p=l.pais,N=NOTA[l.nota];
+ modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Lote ${esc(l.lote)} · ${esc(l.carro)}</h2><button class="sm" data-close>Fechar</button></div>
+ ${l.img?`<img src="${esc(l.img)}" alt="" referrerpolicy="no-referrer" style="width:100%;border-radius:12px;margin:10px 0;max-height:320px;object-fit:cover">`:''}
+ <p class="sub" style="margin:0">${[l.ano,kmf(l.km),l.combustivel,l.caixa].filter(Boolean).map(esc).join(' · ')}</p>
+ <div class="row" style="gap:6px;margin:8px 0">${N?`<span class="tag ${N[1]}">${N[0]}</span>`:''}${l.top?'<span class="tag t-gold">🏆 Top 20</span>':''}</div>
+ ${l.avisos?`<p style="margin:6px 0;background:var(--br2);padding:8px 10px;border-radius:10px;font-size:14px">${esc(String(l.avisos).replace(/^IA:\s*/,''))}</p>`:''}${l.estado?`<p class="sub" style="margin:4px 0">Estado (ficha): ${esc(l.estado)}</p>`:''}
+ <label style="margin-top:10px">Simular meu lance (${(PAISES[p]||{}).cur||''})<input id="lance" type="number" inputmode="numeric" value="${esc(lance??'')}"></label>
+ <div class="card" style="margin-top:10px"><div class="ln"><span>Lance</span><b>${money(c.L,p)}</b></div><div class="ln"><span>Comissão da leiloeira</span><b>${money(c.com,p)}</b></div>${c.ivaC?`<div class="ln"><span>IVA sobre a comissão</span><b>${money(c.ivaC,p)}</b></div>`:''}<div class="ln"><span>Documentos, preparação e taxas</span><b>${money(c.fixos,p)}</b></div><div class="ln"><span>Reparos previstos</span><b>${money(c.rep,p)}</b></div><div class="ln"><span><b>Custo total</b></span><b>${money(c.custo,p)}</b></div>
+ <div class="ln"><span>Revenda estimada</span><b>${money(c.V,p)}</b></div>${c.ivaM?`<div class="ln"><span>IVA sobre a margem na venda</span><b>${money(c.ivaM,p)}</b></div>`:''}<div class="ln"><span><b>Lucro previsto</b></span><b class="${c.lucro>=0?'pos':'neg'}" style="font-size:20px">${money(c.lucro,p)}</b></div><div class="ln"><span>ROI</span><b>${pct(c.roi)}</b></div></div>
+ <p class="sub">Lance máximo sugerido: <b>${money(l.lance_max,p)}</b> (acima disso o lucro fica abaixo do mínimo de ${money((S.cfg[p]||{}).lucro_min,p)}). Valores estimados: confira o carro antes de licitar.</p>
+ <div class="row"><button data-fav="${l.id}">${S.fav.includes(l.id)?'⭐ Tirar dos favoritos':'☆ Favoritar'}</button>${lei.url?`<a class="btn" href="${esc(lei.url)}" target="_blank" rel="noopener">Ver no site ↗</a>`:''}</div>`);
+ const i=$('#lance');i.oninput=()=>{const v=i.value,pos=i.selectionStart;draw(v===''?null:+v);const j=$('#lance');j.focus();try{j.setSelectionRange(pos,pos)}catch(e){}}};draw(l.valor_base)}
+
+/* ---------- eventos ---------- */
+document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();
+ if(f.id==='lf'){const b=f.querySelector('button');b.disabled=true;const{error}=await sb.auth.signInWithPassword({email:f.e.value.trim(),password:f.p.value});b.disabled=false;if(error){S.loginMsg=/invalid/i.test(error.message)?'E-mail ou senha incorretos.':error.message;render()}return}
+ if(f.id==='pwf'){if(f.p.value!==f.p2.value)return toast('As senhas não são iguais.');const{error}=await sb.auth.updateUser({password:f.p.value});if(error)return toast(error.message);f.reset();toast('Senha trocada.');return}
+ if(f.id==='mf'){const b=f.querySelector('button');b.disabled=true;const{data,error}=await sb.functions.invoke('auc-membro',{body:{acao:'criar',nome:f.nome.value,email:f.email.value,senha:f.senha.value}});b.disabled=false;
+  const er=error?((await error.context?.json?.().catch(()=>null))||{}).erro||error.message:data&&data.erro;if(er)return toast('Erro: '+er,5000);
+  const txt=`Olá ${f.nome.value.split(' ')[0]}! Seu acesso ao UKA AUCTION está pronto.\nApp: ${C.APP_URL}\nE-mail: ${f.email.value.trim()}\n${data.existia?'Senha: a mesma que você já usa no app UKA.':'Senha: '+f.senha.value+'\n(troque em 👤 Conta depois de entrar)'}`;
+  S.membros=null;f.reset();modal(`<h2>✅ Acesso criado</h2>${data.existia?'<p class="sub">Esse e-mail já tinha conta (app da locadora), então a senha dele continua a mesma.</p>':''}<p>Mande para a pessoa:</p><textarea id="mtx" style="width:100%;min-height:130px;border:1px solid var(--line);border-radius:10px;padding:10px">${esc(txt)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button data-copiar>Copiar</button><button class="pri" data-close>OK</button></div>`);render();return}
+ if(f.id==='nsf'){const{data,error}=await sb.functions.invoke('auc-membro',{body:{acao:'senha',user_id:f.uid.value,senha:f.p.value}});const er=error?((await error.context?.json?.().catch(()=>null))||{}).erro||error.message:data&&data.erro;if(er)return toast('Erro: '+er);closeModal();toast('Senha trocada. Avise a pessoa.');return}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.f){const lei=S.leiloes.find(l=>l.id===S.lei);if(!lei)return;const p=lei.pais;S.filtros[p]={...filtrosDe(p),[t.dataset.f]:t.value};salvarPrefs();clearTimeout(S.tr);S.tr=setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.f,pos=a&&a.selectionStart;S.keepScroll=true;render();if(k){const n=document.querySelector(`[data-f="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}},t.tagName==='SELECT'?0:350)}});
+document.addEventListener('click',async e=>{const t=e.target,b=(s)=>t.closest(s);let x;
+ if((x=b('[data-tab]'))){S.tab=x.dataset.tab;if(S.tab==='leiloes'&&S.lei&&x.classList.contains('on'))S.lei=null;render();window.scrollTo(0,0);return}
+ if((x=b('[data-fav]'))){e.stopPropagation();const id=x.dataset.fav;S.fav=S.fav.includes(id)?S.fav.filter(i=>i!==id):[...S.fav,id];salvarPrefs();if($('#ov.on')){const l=S.lotes.find(l=>l.id===id);x.textContent=S.fav.includes(id)?'⭐ Tirar dos favoritos':'☆ Favoritar'}S.keepScroll=true;render();return}
+ if((x=b('[data-pais]'))){S.pais=x.dataset.pais;render();return}
+ if((x=b('[data-lei]'))){S.lei=x.dataset.lei;render();window.scrollTo(0,0);return}
+ if(b('[data-voltar]')){S.lei=null;render();return}
+ if((x=b('[data-lote]'))){const l=S.lotes.find(l=>l.id===x.dataset.lote);if(l)detalhe(l);return}
+ if(b('[data-ftop]')){const p=(S.leiloes.find(l=>l.id===S.lei)||{}).pais;S.filtros[p]={...filtrosDe(p),top:!filtrosDe(p).top};salvarPrefs();S.keepScroll=true;render();return}
+ if(b('[data-fmais]')){S.fmais=!S.fmais;S.keepScroll=true;render();return}
+ if(b('[data-flimpa]')){const p=(S.leiloes.find(l=>l.id===S.lei)||{}).pais;S.filtros[p]={...FDEF};salvarPrefs();render();return}
+ if((x=b('[data-taxas]'))){const l=S.leiloes.find(l=>l.id===x.dataset.taxas);modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">💶 Taxas e custos</h2><button class="sm" data-close>Fechar</button></div><ul>${(l.taxas||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${l.obs?`<p class="sub">${esc(l.obs)}</p>`:''}`);return}
+ if(b('[data-sair]')){await sb.auth.signOut();S.me=null;S.prefsLidas=false;S.membros=null;S.lei=null;S.tab='leiloes';render();return}
+ if(b('[data-copiar]')){const v=$('#mtx').value;try{await navigator.clipboard.writeText(v);toast('Copiado.')}catch(x){$('#mtx').select();document.execCommand('copy');toast('Copiado.')}return}
+ if((x=b('[data-msenha]'))){const m=(S.membros||[]).find(m=>m.user_id===x.dataset.msenha);modal(`<form id="nsf"><h2>🔑 Nova senha</h2><p class="sub">${esc(m?m.nome||m.email:'')}</p><input type="hidden" name="uid" value="${esc(x.dataset.msenha)}"><label>Nova senha<input name="p" minlength="6" required></label><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" data-close>Cancelar</button><button class="pri">Salvar</button></div></form>`);return}
+ if((x=b('[data-mativo]'))){const[uid,on]=x.dataset.mativo.split('|');const{error}=await sb.rpc('auc_membro_ativo',{uid,on_:on==='1'});if(error)return toast(error.message);S.membros=null;render();toast(on==='1'?'Acesso liberado.':'Acesso bloqueado.');return}});
+
+sb.auth.onAuthStateChange((ev,sess)=>{const antes=!!S.sess;S.sess=sess;if(sess&&!antes){S.loginMsg='';carregar()}else if(!sess){S.me=null;render()}});
+sb.auth.getSession().then(({data})=>{S.sess=data.session;if(S.sess)carregar();else render()});
+setInterval(()=>{if(S.sess&&document.visibilityState==='visible'&&!$('#ov.on'))carregar(true)},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.sess)carregar(true)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

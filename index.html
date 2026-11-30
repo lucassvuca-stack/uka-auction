@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="UKA AUCTION">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--bg:#f6f3f1;--card:#fff;--ink:#1d1714;--mut:#6d625c;--line:#e6dfdb;--br:#5d4037;--br2:#efe7e3;--gold:#c9a227;--grn:#187a43;--grn2:#e5f5ec;--amb:#9a5c00;--amb2:#fff4dc;--red:#c8231b;--red2:#fdeceb;--blue:#1d3fa6;--blue2:#e7ecfa}
 *{box-sizing:border-box;min-width:0}
@@ -115,12 +115,12 @@ async function carregar(silent){const{data,error}=await sb.rpc('auc_app_dados');
 let tSave;function salvarPrefs(){clearTimeout(tSave);tSave=setTimeout(()=>sb.rpc('auc_salvar_prefs',{f:S.filtros,fav:S.fav}).then(({error})=>{if(error)console.warn(error)}),700)}
 
 /* ---------- telas ---------- */
-function vLogin(msg){return `<div class="card login"><img src="icon.svg" alt=""><h1 style="text-align:center">UKA AUCTION</h1><p class="sub" style="text-align:center;margin-top:0">Leilões de carros com análise de revenda</p>
+function vLogin(msg){return `<div class="card login"><img src="icon.svg?v=2" alt=""><h1 style="text-align:center">UKA AUCTION</h1><p class="sub" style="text-align:center;margin-top:0">Leilões de carros com análise de revenda</p>
  ${msg?`<p class="tag t-red" style="white-space:normal;display:block;padding:8px 12px;border-radius:10px">${esc(msg)}</p>`:''}
  <form id="lf" style="display:grid;gap:10px;margin-top:10px"><label>E-mail<input name="e" type="email" autocomplete="username" required></label><label>Senha<input name="p" type="password" autocomplete="current-password" required></label><button class="pri" style="min-height:48px">Entrar</button></form>
  <p class="sub" style="text-align:center">Não tem conta ou esqueceu a senha? Fale com o administrador.</p></div>`}
 function shell(inner){const t=[['leiloes','📅 Leilões'],['fav',`⭐ Favoritos${S.fav.length?' ('+S.fav.length+')':''}`],['conta','👤 Conta']];if(S.me&&S.me.admin)t.push(['membros','👥 Membros']);
- return `<header class="top"><div class="row" style="justify-content:space-between"><div class="brand"><img src="icon.svg" alt=""><div>UKA<small>AUCTION</small></div></div><span class="sub" style="color:#f3e9e4">${S.atual?'atualizado '+S.atual.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</span></div>
+ return `<header class="top"><div class="row" style="justify-content:space-between"><div class="brand"><img src="icon.svg?v=2" alt=""><div>UKA<small>AUCTION</small></div></div><span class="sub" style="color:#f3e9e4">${S.atual?'atualizado '+S.atual.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</span></div>
  <nav class="tabs">${t.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')}</nav></header><main>${inner}</main>`}
 function vLeiloes(){if(S.lei)return vLotes(S.leiloes.find(l=>l.id===S.lei));
  const ps=Object.keys(PAISES);const L=S.leiloes.filter(l=>S.pais==='todos'||l.pais===S.pais);const fut=L.filter(l=>new Date(l.data_hora)>Date.now()-3*3600e3),pas=L.filter(l=>new Date(l.data_hora)<=Date.now()-3*3600e3).reverse();
@@ -162,7 +162,7 @@ function vMembros(){if(!S.me.admin)return '';if(!S.membros){sb.rpc('auc_membros_
  <td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="sm" data-msenha="${m.user_id}">🔑 Nova senha</button><button class="sm" data-mativo="${m.user_id}|${m.ativo?0:1}">${m.ativo?'Bloquear':'Liberar'}</button></div></td></tr>`).join('')||'<tr><td colspan="4" class="sub">Ninguém cadastrado ainda.</td></tr>'}</tbody></table></div>`}
 
 function render(){const r=$('#root');if(!S.sess){r.innerHTML=vLogin(S.loginMsg);return}
- if(S.semAcesso){r.innerHTML=`<div class="card login"><img src="icon.svg" alt=""><h2 style="text-align:center">Sem acesso</h2><p style="text-align:center">Sua conta (${esc(S.sess.user.email)}) não tem acesso ao UKA AUCTION. Fale com o administrador.</p><button data-sair style="width:100%">Sair</button></div>`;return}
+ if(S.semAcesso){r.innerHTML=`<div class="card login"><img src="icon.svg?v=2" alt=""><h2 style="text-align:center">Sem acesso</h2><p style="text-align:center">Sua conta (${esc(S.sess.user.email)}) não tem acesso ao UKA AUCTION. Fale com o administrador.</p><button data-sair style="width:100%">Sair</button></div>`;return}
  if(!S.me){r.innerHTML='<p class="empty">Carregando…</p>';return}
  const y=window.scrollY;r.innerHTML=shell(S.tab==='fav'?vFav():S.tab==='conta'?vConta():S.tab==='membros'?vMembros():vLeiloes());const o=$('[data-f="ord"]');if(o)o.value=filtrosDe((S.leiloes.find(l=>l.id===S.lei)||{}).pais).ord;if(S.keepScroll)window.scrollTo(0,y);S.keepScroll=false}
 

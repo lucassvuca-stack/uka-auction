@@ -106,7 +106,7 @@ function falta(iso){const ms=new Date(iso)-Date.now();if(ms<=0)return ms>-3*3600
 /* ---------- contas ---------- */
 function conta(l,lance){const c=S.cfg[l.pais]||{};const L=+lance||0,V=+l.venda_estimada||0;const com=L*(+c.comissao||0),ivaC=c.iva_comissao?com*(+c.iva||0):0;
  const fixos=(+c.taxa_fixa||0)+(+c.documentos||0)+(+c.preparacao||0),rep=+l.reparos||0;const custo=L+com+ivaC+fixos+rep;
- const ivaM=c.regime_venda==='margem'&&V>L+com+ivaC?(V-(L+com+ivaC))*(+c.iva||0)/(1+(+c.iva||0)):0;const lucro=V?V-custo-ivaM:null;
+ const ivaM=c.regime_venda==='margem'&&V>L+com+ivaC?(V-(L+com+ivaC))*(+c.iva||0)/(1+(+c.iva||0)):0;const ded=c.iva_dedutivel!==false&&(+c.iva||0)>0,tv=(+c.iva||0)/(1+(+c.iva||0));const lucro=!V?null:ded?V-L*(1+(+c.comissao||0))-rep-fixos-(c.regime_venda==='margem'?Math.max(0,V-L)*tv:c.regime_venda==='normal'?V*tv:0):V-custo-ivaM;
  return{L,com,ivaC,fixos,rep,custo,ivaM,lucro,roi:lucro!=null&&custo?lucro/custo:null,V,c}}
 const NOTA={verde:['🟢 Boa compra','t-grn'],amarelo:['🟡 Atenção','t-amb'],vermelho:['🔴 Evitar','t-red']};
 
@@ -148,7 +148,7 @@ const REPAROS=[
  [/MOTOR COM FUGA DE [OÓ]LEO/,'Juntas do motor (fuga de óleo)',30,120,100,300],
  [/FUGA DE [AÁ]GUA/,'Bomba de água / tubos (fuga de água)',40,150,80,250],
  [/FUGA DE GAS[OÓ]LEO|INJE[ÇC][ÃA]O RIJA/,'Injetores / tubagem de gasóleo',80,400,100,250],
- [/MOTOR FAZ FUMO|MOTOR FALHA|MOTOR VIBRA|MAU DESENVOLVIMENTO|N[ÃA]O PASSA DAS 3 MIL|TRABALHAR INCERTO|RALENTI|DIFICULDADE EM POR A T|MOTOR: IRREGULAR/,'Diagnóstico e afinação do motor (injetores, EGR, velas…)',100,500,100,350],
+ [/MOTOR FAZ FUMO|MOTOR FALHA|MAU DESENVOLVIMENTO|N[ÃA]O PASSA DAS 3 MIL|TRABALHAR INCERTO|RALENTI|DIFICULDADE EM POR A T|MOTOR: IRREGULAR/,'Diagnóstico e afinação do motor (injetores, EGR, velas…)',100,500,100,350],
  [/FILTRO PARTICULAS|FILTRO DE PART/,'Filtro de partículas (limpeza ou troca)',150,900,100,250],
  [/FALTA CATALIZADOR|CATALISADOR/,'Catalisador',250,700,80,150],
  [/RUIDO DE SUSPENS|RU[ÍI]DO DE SUSPENS|SUSPENSÃO: (IRREGULAR|MAU)/,'Suspensão (casquilhos, bieletas, rótulas)',80,300,100,250],
@@ -170,8 +170,41 @@ const REPAROS=[
  [/DISPLAY DO GPS|TABLIER: DANIFICADO/,'Ecrã / tablier',150,500,50,150],
  [/C[ÓO]DIGO DO R[ÁA]DIO/,'Código do rádio',0,30,0,0],
  [/APOIO CENTRAL|FORRA DA PORTA|PL[ÁA]STICO INTERIOR/,'Plásticos interiores',20,80,0,40],
+ [/APOIOS? DO MOTOR|MOTOR VIBRA|VIBRA/,'Apoios do motor (vibração)',60,200,60,150],
+ [/RU[ÍI]DO ROLAMENTO|ROLAMENTO DA RODA|ROLAMENTO DE RODA/,'Rolamento de roda',30,90,40,80],
+ [/LEDS?|L[ÂA]MPADAS?|LUZES DE PRESEN[ÇC]A/,'Lâmpadas / LEDs',10,80,10,40],
+ [/FERRUGEM|CORROS[ÃA]O/,'Tratamento de ferrugem',30,100,100,300],
+ [/CAVA DA RODA|GUARDA-?LAMAS INTERIOR/,'Cava da roda (proteção interior)',20,60,15,40],
+ [/CAPOTA/,'Motor / forra da capota',150,500,100,250],
+ [/CHAVE N[ÃA]O|2[°ºª]? ?CHAVE|SEGUNDA CHAVE|CHAVE .*N[ÃA]O (METE|P[ÕO]E|PEGA)/,'Programar / substituir chave',60,200,30,80],
+ [/RESS[OU]N[ÂA]NCIA|RESSUNANCIA/,'Diagnóstico de ruído ao arrancar (escape/apoios)',20,150,40,100],
  [/SINISTR|ACIDENTAD|N[ÃA]O TRABALHA|RODA LIVRE|IMPOSS[IÍ]VEL FAZER AVALIA|ESTÁTICO|POR IDENTIFICAR|MOTOR: MAU|IMPOSSIBILIDADE VER/,'GRAVE',0,0,0,0]
 ];
+function repItens(r){return r&&Array.isArray(r.itens)?r.itens:[]}
+const eurI=v=>v==null||isNaN(+v)?'—':Math.round(v).toLocaleString('pt-PT')+' €';
+function repBtn(r,id){const it=repItens(r);if(!it.length&&!(r&&r.grave))return '';return `<button type="button" class="tag repbtn" data-rep="${id}" style="background:rgba(240,165,0,.14);color:#8a5a00;border:1px solid rgba(240,165,0,.45);cursor:pointer">🔧 ${it.length} ${it.length===1?'coisa':'coisas'} a arrumar · ~${eurI(r.media)}${r.grave?' ⚠️':''}</button>`}
+function repModalHtml(l,r){const it=repItens(r);return `<h3 style="margin:0 0 4px">🔧 O que arrumar e quanto custa</h3><p class="sub" style="margin:0 0 10px">${esc(l.carro||'')} ${l.ano||''} · lote ${esc(l.lote||'')}</p>${r&&r.grave?'<p style="color:#b42318"><b>⚠️ Carro sinistrado ou sem avaliação mecânica:</b> o conserto pode passar de 2 000 € (já somei 2 000 € de reserva).</p>':''}
+ <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="padding:4px 6px 4px 0">O que fazer</th><th style="padding:4px 6px;text-align:right">Peças</th><th style="padding:4px 6px;text-align:right">Mão de obra</th><th style="padding:4px 0;text-align:right">Média</th></tr></thead><tbody>${it.map(x=>`<tr style="border-top:1px solid rgba(127,127,127,.2)"><td style="padding:6px 6px 6px 0">${esc(x.item)}</td><td style="padding:6px;text-align:right;white-space:nowrap">${eurI(x.pecas_min)}–${eurI(x.pecas_max)}</td><td style="padding:6px;text-align:right;white-space:nowrap">${eurI(x.mao_min)}–${eurI(x.mao_max)}</td><td style="padding:6px 0;text-align:right;white-space:nowrap"><b>${eurI(x.media)}</b></td></tr>`).join('')}</tbody>
+ <tfoot><tr style="border-top:2px solid rgba(127,127,127,.35)"><td style="padding:8px 6px 0 0"><b>Total previsto</b></td><td colspan="2" style="padding:8px 6px 0;text-align:right;opacity:.7">${eurI(r.min)} – ${eurI(r.max)}</td><td style="padding:8px 0 0;text-align:right"><b>${eurI(r.media)}</b></td></tr></tfoot></table></div>
+ <p class="sub" style="font-size:12px;margin-top:8px">Valores médios em Portugal (oficina independente, peças compatíveis). Esta média já entra na conta do lucro. O preço real depende do diagnóstico na oficina.</p>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="pri" data-close>OK</button></div>`}
+function decCor(d){return /^Licitar/.test(d)?'#1a7f37':/^Oferecer só/.test(d)?'#9a6700':/^Base ainda/.test(d)?'#0b5cad':'#b42318'}
+function mercLine(m,id){if(!m||!m.decisao)return '';return `<div class="mercl" style="margin-top:6px;font-size:13px;font-weight:600;color:${decCor(m.decisao)}">🎯 ${esc(m.decisao)} <button type="button" class="tag" data-merc="${id}" style="cursor:pointer;font-weight:500">📊 pesquisa</button></div>`}
+function mercModalHtml(l,m){const gi={alta:'🟢 rápido',média:'🟡 normal',baixa:'🔴 lento'}[m.giro]||'—';const L=m.links||{};return `<h3 style="margin:0 0 4px">📊 Pesquisa de mercado</h3><p class="sub" style="margin:0 0 10px">${esc(l.carro||'')} ${l.ano||''} · lote ${esc(l.lote||'')} · pesquisado em ${esc(m.em||'')}</p>
+ <p style="font-weight:700;color:${decCor(m.decisao)}">🎯 ${esc(m.decisao)}</p>
+ <table style="width:100%;border-collapse:collapse;font-size:14px">${[
+ ['Standvirtual',m.sv?`${m.sv.n} anúncios parecidos · mediana ${eurI(m.sv.med)} (${eurI(m.sv.p25)}–${eurI(m.sv.p75)})`:'sem anúncios parecidos'],
+ ['OLX',m.olx?`${m.olx.n} anúncios · mediana ${eurI(m.olx.med)} (${eurI(m.olx.p25)}–${eurI(m.olx.p75)})${m.olx.dias!=null?` · ficam ~${m.olx.dias} dias online`:''}`:'sem anúncios parecidos'],
+ ['Valor de mercado (referência)',eurI(m.referencia)+(m.manual?' <span class="sub">(poucos anúncios: ajustado à mão)</span>':'')],
+ ['Revenda estimada',`<b>${eurI(m.venda)}</b> <span class="sub">(referência −8% de negociação)</span>`],
+ ['Giro',gi],
+ ['Reparos previstos',eurI(m.reparos)],
+ ['Lucro mínimo exigido',eurI(m.lucro_alvo)+' <span class="sub">(maior quando o giro é lento)</span>'],
+ ['Lance máximo sugerido',`<b>${eurI(m.lance)}</b>`]].map(([a,b])=>`<tr style="border-top:1px solid rgba(127,127,127,.2)"><td style="padding:6px 8px 6px 0;opacity:.75">${a}</td><td style="padding:6px 0">${b}</td></tr>`).join('')}</table>
+ <p style="margin-top:10px">Ver anúncios: ${L.standvirtual?`<a href="${L.standvirtual}" target="_blank" rel="noopener">Standvirtual ↗</a>`:''} · ${L.olx?`<a href="${L.olx}" target="_blank" rel="noopener">OLX ↗</a>`:''} · ${L.facebook?`<a href="${L.facebook}" target="_blank" rel="noopener">Facebook Marketplace ↗</a>`:''}</p>
+ <p class="sub" style="font-size:12px">Os anúncios mostram o preço pedido (não o preço de venda real, que não é público). Por isso a revenda usa 8% abaixo da referência.</p>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="pri" data-close>OK</button></div>`}
+
 function estReparo(o){if(!o)return null;const txt=((o.txt||'')+' | '+(o.cond||[]).join(' | ')+' | '+(o.danos||'')).toUpperCase();const itens=[];let grave=false;
  for(const [re,t,pa,pb,ma,mb] of REPAROS){if(re.test(txt)){if(t==='GRAVE'){grave=true;continue}if(!itens.some(x=>x.t===t))itens.push({t,pa,pb,ma,mb})}}
  const nd=+o.n_danos||0;if(nd){const leves=Math.min(nd,12);itens.push({t:`Carroçaria e interior (${nd} ${nd===1?'dano':'danos'}: riscos, mossas, raspados)`,pa:0,pb:leves*15,ma:leves*20,mb:leves*60,cos:1})}
@@ -191,7 +224,7 @@ function obsModal(l){const o=l.obs||{};const li=a=>a.map(x=>`<li>${esc(x)}</li>`
  ${o.n_danos?`<b>Danos na carroçaria/interior (${o.n_danos})</b><p class="sub" style="margin:4px 0 10px">${esc(o.danos)}${o.n_danos>4?' …':''}</p>`:''}
  ${o.sem_inspecao?'<p class="sub">Sem inspeção periódica feita.</p>':''}
  ${o.relatorio&&/^https:\/\/drive\.google\.com\//.test(o.relatorio)?`<p><a href="${esc(o.relatorio)}" target="_blank" rel="noopener">📄 Ver relatório técnico ↗</a></p>`:''}
- ${estHtml(o)}
+ ${l.rep?`<p style="margin-top:10px"><button type="button" class="tag" data-rep="${l.id}">🔧 Ver quanto custa arrumar (~${eurI(l.rep.media)})</button></p>`:estHtml(o)}
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" data-close>OK</button></div>`)}
 function numBR(v){v=String(v||'').replace(/[^\d.,]/g,'');if(!v)return '';const m=v.match(/^(.*?)[.,](\d{1,2})$/);const d=(m?m[1]:v).replace(/\D/g,'');return d}
 function filtrosDe(p){const f={...FDEF,...(S.filtros[p]||{})};['bmin','bmax'].forEach(k=>{if(f[k]!==''&&+f[k]>0&&+f[k]<100)f[k]=''});if(f.kmMax!==''&&+f.kmMax>0&&+f.kmMax<1000)f.kmMax='';return f}
@@ -205,8 +238,8 @@ function aplicar(ls,f){let L=ls.filter(l=>{if(f.q&&!(l.carro+' '+l.lote).toLower
 function cardLote(l){const c=conta(l,l.valor_base),fav=S.fav.includes(l.id),N=NOTA[l.nota];return `<article class="lot${l.top?' top':''}" data-lote="${l.id}">
  <div class="ph">${l.img?`<img src="${esc(l.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>🚗</span><span class="n">${esc(l.lote)}</span><button class="fav" data-fav="${l.id}" title="Favorito">${fav?'⭐':'☆'}</button>${l.top?'<span class="tp tag t-gold">🏆 Top 20</span>':''}</div>
  <div class="lb"><h3>${esc(l.carro)}</h3><div class="sub">${[l.ano,kmf(l.km),l.combustivel,l.caixa].filter(Boolean).map(esc).join(' · ')}</div>
- <div class="nums"><div><span>Valor base</span><b>${l.valor_base==null?'<small>a definir no leilão</small>':money(l.valor_base,l.pais)}</b></div><div><span>Revenda estimada</span><b>${money(l.venda_estimada,l.pais)}</b></div><div><span>Lucro no valor base</span><b class="${c.lucro>=0?'pos':'neg'}">${c.lucro==null||l.valor_base==null?'—':money(c.lucro,l.pais)}</b></div><div><span>Lance máximo</span><b>${l.lance_max!=null&&+l.lance_max===0?'<small style="color:var(--red,#c62828)">não compensa</small>':money(l.lance_max,l.pais)}</b></div></div>
- <div class="row" style="gap:6px">${N?`<span class="tag ${N[1]}">${N[0]}</span>`:''}${c.roi!=null&&l.valor_base!=null?`<span class="tag t-blue">ROI ${pct(c.roi)}</span>`:''}${obsTag(l)}${l.venda_estimada==null?'<span class="tag t-mut">⏳ análise pendente</span>':''}${l.preco_vendido?`<span class="tag t-mut">vendido ${money(l.preco_vendido,l.pais)}</span>`:''}</div>
+ <div class="nums"><div><span>Valor base</span><b>${l.valor_base==null?'<small>a definir no leilão</small>':money(l.valor_base,l.pais)}</b></div><div><span>Revenda estimada</span><b>${money(l.venda_estimada,l.pais)}</b></div><div><span>Resultado pagando a base</span><b class="${c.lucro>=0?'pos':'neg'}">${c.lucro==null||l.valor_base==null?'—':money(c.lucro,l.pais)}</b></div><div><span>Lance máximo</span><b>${l.lance_max!=null&&+l.lance_max===0?'<small style="color:var(--red,#c62828)">não compensa</small>':money(l.lance_max,l.pais)}</b></div>${(()=>{const L=+l.lance_max;if(!(L>0)||l.venda_estimada==null)return '';const cm=conta(l,L);return `<div><span>Resultado no lance máx.</span><b class="${cm.lucro>=0?'pos':'neg'}">${money(cm.lucro,l.pais)}</b></div>`})()}</div>
+ <div class="row" style="gap:6px">${N?`<span class="tag ${N[1]}">${N[0]}</span>`:''}${c.roi!=null&&l.valor_base!=null?`<span class="tag t-blue">ROI ${pct(c.roi)}</span>`:''}${obsTag(l)}${repBtn(l.rep,l.id)}${l.venda_estimada==null?'<span class="tag t-mut">⏳ análise pendente</span>':''}${l.preco_vendido?`<span class="tag t-mut">vendido ${money(l.preco_vendido,l.pais)}</span>`:''}</div>${mercLine(l.merc,l.id)}
  ${l.avisos?`<div class="av">${esc(String(l.avisos).replace(/^IA:\s*/,''))}</div>`:''}</div></article>`}
 function vLotes(lei){if(!lei){S.lei=null;return vLeiloes()}const p=lei.pais,f=filtrosDe(p),todos=S.lotes.filter(x=>x.leilao_id===lei.id),L=aplicar(todos,f);
  const combs=[...new Set(todos.map(x=>x.combustivel).filter(Boolean))];
@@ -260,6 +293,7 @@ document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault()
  if(f.id==='nsf'){const{data,error}=await sb.functions.invoke('auc-membro',{body:{acao:'senha',user_id:f.uid.value,senha:f.p.value}});const er=error?((await error.context?.json?.().catch(()=>null))||{}).erro||error.message:data&&data.erro;if(er)return toast('Erro: '+er);closeModal();toast('Senha trocada. Avise a pessoa.');return}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.f){const lei=S.leiloes.find(l=>l.id===S.lei);if(!lei)return;const p=lei.pais;let val=t.value;if(['bmin','bmax','kmMax','anoMin'].includes(t.dataset.f)){val=numBR(val)}S.filtros[p]={...filtrosDe(p),[t.dataset.f]:val};salvarPrefs();clearTimeout(S.tr);S.tr=setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.f,pos=a&&a.selectionStart;S.keepScroll=true;render();if(k){const n=document.querySelector(`[data-f="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}},t.tagName==='SELECT'?0:350)}});
 document.addEventListener('click',async e=>{const t=e.target,b=(s)=>t.closest(s);let x;
+ if((x=b('[data-rep]'))||(x=b('[data-merc]'))){e.stopPropagation();const l=S.lotes.find(q=>q.id===(x.dataset.rep||x.dataset.merc));if(l)modal(x.dataset.rep?repModalHtml(l,l.rep||{}):mercModalHtml(l,l.merc||{}));return}
  if((x=b('[data-obs]'))){e.stopPropagation();const l=S.lotes.find(q=>q.id===x.dataset.obs);if(l)obsModal(l);return}
  if((x=b('[data-dia]'))){abrirDia(x.dataset.dia);return}
  if(b('[data-reg]')){S.reg=true;S.loginMsg='';render();return}if(b('[data-login]')){S.reg=false;S.loginMsg='';render();return}

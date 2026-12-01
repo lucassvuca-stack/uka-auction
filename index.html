@@ -137,6 +137,52 @@ function vLeiloes(){if(S.lei)return vLotes(S.leiloes.find(l=>l.id===S.lei));
  <div class="leis">${fut.map(item).join('')||'<div class="card empty">Nenhum leilão agendado aqui por enquanto.</div>'}</div>
  ${pas.length?`<h2 style="margin-top:18px">Últimos dias</h2><div class="leis">${pas.map(item).join('')}</div>`:''}`}
 const FDEF={q:'',bmin:'',bmax:'',anoMin:'',kmMax:'',comb:'',caixa:'',nota:'',prob:'',top:false,ord:'lote'};
+const REPAROS=[
+ [/BIMASSA|VOLANTE BIMASSA/,'Volante bimassa',350,700,300,450],
+ [/EMBRAIAGEM (PATINA|GASTA|PEGA EM CIMA|PEGA EM BAIXO)|ROLAMENTO DE (EN|ES)COSTO|EMBRAIAGEM: (IRREGULAR|MAU)/,'Kit de embraiagem (disco, prato e rolamento)',180,350,250,400],
+ [/BOMBA DE EMBRAIAGEM|EMBRAIAGEM .*SEM PRESS|EMBRAIAGEM COM POUCA PRESS|PEDAL DA EMBRAIAGEM/,'Bomba / sistema hidráulico da embraiagem',60,150,80,150],
+ [/EMBRAIAGEM RI[JG]A/,'Cabo ou bomba da embraiagem (embraiagem rija)',40,150,60,120],
+ [/CAIXA DE VELOCIDADES COM FUGA|CAIXA COM FUGA/,'Retentores / junta da caixa (fuga de óleo)',30,80,150,300],
+ [/CORRENTE DA DISTRIBUI|RUIDO ZONA DAS CORREIAS|RU[ÍI]DO ZONA DAS CORREIAS/,'Kit de distribuição (corrente ou correia)',200,550,300,700],
+ [/TURBO/,'Turbo recondicionado',400,900,250,500],
+ [/MOTOR COM FUGA DE [OÓ]LEO/,'Juntas do motor (fuga de óleo)',30,120,100,300],
+ [/FUGA DE [AÁ]GUA/,'Bomba de água / tubos (fuga de água)',40,150,80,250],
+ [/FUGA DE GAS[OÓ]LEO|INJE[ÇC][ÃA]O RIJA/,'Injetores / tubagem de gasóleo',80,400,100,250],
+ [/MOTOR FAZ FUMO|MOTOR FALHA|MOTOR VIBRA|MAU DESENVOLVIMENTO|N[ÃA]O PASSA DAS 3 MIL|TRABALHAR INCERTO|RALENTI|DIFICULDADE EM POR A T|MOTOR: IRREGULAR/,'Diagnóstico e afinação do motor (injetores, EGR, velas…)',100,500,100,350],
+ [/FILTRO PARTICULAS|FILTRO DE PART/,'Filtro de partículas (limpeza ou troca)',150,900,100,250],
+ [/FALTA CATALIZADOR|CATALISADOR/,'Catalisador',250,700,80,150],
+ [/RUIDO DE SUSPENS|RU[ÍI]DO DE SUSPENS|SUSPENSÃO: (IRREGULAR|MAU)/,'Suspensão (casquilhos, bieletas, rótulas)',80,300,100,250],
+ [/TRANSMISS[ÃA]O FAZ RU[ÍI]DO|TRANSMISSÃO: (IRREGULAR|MAU)/,'Transmissão / homocinética',80,250,80,200],
+ [/TRAVA MAL|LUZ ABS|TRAVÕES: (IRREGULAR|MAU)/,'Travões (discos, pastilhas ou sensor ABS)',100,300,80,150],
+ [/LUZ (DO |DE )?MOTOR/,'Diagnóstico da luz do motor',0,150,40,100],
+ [/LUZ (DE )?SERVI[ÇC]O/,'Revisão (óleo e filtros) e apagar luz de serviço',70,130,50,80],
+ [/LUZ (DO )?CONTROLO (DE )?(TRA[ÇC][ÃA]O|ESTABILIDADE|DIRE[ÇC][ÃA]O)|LUZ (DA )?PRESS[ÃA]O DOS PNEUS|LUZ (DE )?INFORMA|LUZ SOS|LUZ [ÓO]LEO/,'Diagnóstico de luzes de aviso',0,150,40,100],
+ [/BATERIA/,'Bateria nova',90,160,0,20],
+ [/AC N[ÃA]O FAZ FRIO/,'Ar condicionado (carga de gás ou reparação)',60,400,40,150],
+ [/AIRBAG/,'Airbags / sistema airbag',300,1200,100,300],
+ [/PNEU SUPLENTE|PNEUS? (GASTO|DANIFICADO)|DOIS PNEUS/,'Pneus (2 unidades)',120,240,20,40],
+ [/JANTE .*FALTA|JANTES? DANIFICAD/,'Jante(s) usada(s)',60,250,10,30],
+ [/PARA-?BRISAS?: (ESTALADO|PARTIDO)|PARA-?BRISAS ESTALADO/,'Para-brisas',180,350,60,100],
+ [/VIDRO .*(DANIFICADO|N[ÃA]O FECHA|MAU FUNCIONAMENTO)/,'Elevador / vidro de porta',60,150,50,100],
+ [/AMORTECEDORES PORTA DA MALA/,'Amortecedores da porta da mala',25,60,10,30],
+ [/STOP CENTRAL PARTIDO|FAROLIM .*PARTIDO|FAROL .*PARTIDO|REFLETOR/,'Farolim / farol partido',30,180,15,40],
+ [/FALTA CHAPELEIRA/,'Chapeleira',30,80,0,0],
+ [/DISPLAY DO GPS|TABLIER: DANIFICADO/,'Ecrã / tablier',150,500,50,150],
+ [/C[ÓO]DIGO DO R[ÁA]DIO/,'Código do rádio',0,30,0,0],
+ [/APOIO CENTRAL|FORRA DA PORTA|PL[ÁA]STICO INTERIOR/,'Plásticos interiores',20,80,0,40],
+ [/SINISTR|ACIDENTAD|N[ÃA]O TRABALHA|RODA LIVRE|IMPOSS[IÍ]VEL FAZER AVALIA|ESTÁTICO|POR IDENTIFICAR|MOTOR: MAU|IMPOSSIBILIDADE VER/,'GRAVE',0,0,0,0]
+];
+function estReparo(o){if(!o)return null;const txt=((o.txt||'')+' | '+(o.cond||[]).join(' | ')+' | '+(o.danos||'')).toUpperCase();const itens=[];let grave=false;
+ for(const [re,t,pa,pb,ma,mb] of REPAROS){if(re.test(txt)){if(t==='GRAVE'){grave=true;continue}if(!itens.some(x=>x.t===t))itens.push({t,pa,pb,ma,mb})}}
+ const nd=+o.n_danos||0;if(nd){const leves=Math.min(nd,12);itens.push({t:`Carroçaria e interior (${nd} ${nd===1?'dano':'danos'}: riscos, mossas, raspados)`,pa:0,pb:leves*15,ma:leves*20,mb:leves*60,cos:1})}
+ if(o.sem_inspecao)itens.push({t:'Inspeção periódica (IPO)',pa:0,pb:0,ma:35,mb:45});
+ const min=itens.reduce((s,x)=>s+x.pa+x.ma,0),max=itens.reduce((s,x)=>s+x.pb+x.mb,0);return {itens,min,max,grave}}
+function eur0(v){return Math.round(v).toLocaleString('pt-PT')+' €'}
+function estHtml(o){const e=estReparo(o);if(!e)return '';const r=x=>x.pa===x.pb?eur0(x.pa):eur0(x.pa)+'–'+eur0(x.pb),m=x=>x.ma===x.mb?eur0(x.ma):eur0(x.ma)+'–'+eur0(x.mb);
+ return `<div style="margin-top:12px"><b>💶 Quanto custa arrumar (estimativa)</b>${e.grave?'<p style="color:#b42318;margin:6px 0"><b>⚠️ Carro sinistrado, parado ou sem avaliação mecânica:</b> não dá para estimar com segurança. O conserto pode passar de 2 000 €.</p>':''}
+ ${e.itens.length?`<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><thead><tr style="text-align:left;color:#777"><th style="padding:4px 6px 4px 0">O que fazer</th><th style="padding:4px 6px;text-align:right">Peças</th><th style="padding:4px 0 4px 6px;text-align:right">Mão de obra</th></tr></thead><tbody>${e.itens.map(x=>`<tr style="border-top:1px solid #eee"><td style="padding:5px 6px 5px 0">${x.t}</td><td style="padding:5px 6px;text-align:right;white-space:nowrap">${r(x)}</td><td style="padding:5px 0 5px 6px;text-align:right;white-space:nowrap">${m(x)}</td></tr>`).join('')}</tbody><tfoot><tr style="border-top:2px solid #ddd"><td style="padding:6px 6px 0 0"><b>Total estimado</b></td><td colspan="2" style="padding:6px 0 0;text-align:right"><b>${eur0(e.min)} – ${eur0(e.max)}</b></td></tr></tfoot></table></div>`:'<p class="sub">Nada a reparar indicado pelo leilão.</p>'}
+ <p class="sub" style="margin:6px 0 0;font-size:12px">Valores médios em Portugal (oficina independente, peças compatíveis). O preço real depende do modelo e do diagnóstico na oficina.</p></div>`}
+
 function obsTag(l){const o=l.obs;if(!o)return '';return o.problema?`<button type="button" class="tag t-amb obsb" data-obs="${l.id}">⚠️ Tem observações</button>`:`<button type="button" class="tag t-grn obsb" data-obs="${l.id}">✅ OK, sem problemas</button>`}
 function obsModal(l){const o=l.obs||{};const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  modal(`<h2 style="margin:0 0 4px">${o.problema?'⚠️ Observações do leilão':'✅ Sem problemas indicados'}</h2><p class="sub" style="margin:0 0 12px">Lote ${esc(l.lote)} · ${esc(l.carro)} ${l.ano||''}</p>
@@ -145,6 +191,7 @@ function obsModal(l){const o=l.obs||{};const li=a=>a.map(x=>`<li>${esc(x)}</li>`
  ${o.n_danos?`<b>Danos na carroçaria/interior (${o.n_danos})</b><p class="sub" style="margin:4px 0 10px">${esc(o.danos)}${o.n_danos>4?' …':''}</p>`:''}
  ${o.sem_inspecao?'<p class="sub">Sem inspeção periódica feita.</p>':''}
  ${o.relatorio&&/^https:\/\/drive\.google\.com\//.test(o.relatorio)?`<p><a href="${esc(o.relatorio)}" target="_blank" rel="noopener">📄 Ver relatório técnico ↗</a></p>`:''}
+ ${estHtml(o)}
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" data-close>OK</button></div>`)}
 function numBR(v){v=String(v||'').replace(/[^\d.,]/g,'');if(!v)return '';const m=v.match(/^(.*?)[.,](\d{1,2})$/);const d=(m?m[1]:v).replace(/\D/g,'');return d}
 function filtrosDe(p){const f={...FDEF,...(S.filtros[p]||{})};['bmin','bmax'].forEach(k=>{if(f[k]!==''&&+f[k]>0&&+f[k]<100)f[k]=''});if(f.kmMax!==''&&+f.kmMax>0&&+f.kmMax<1000)f.kmMax='';return f}

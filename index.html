@@ -77,7 +77,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 @media(max-width:600px){.lots{grid-template-columns:1fr}.bar{top:92px}h1{font-size:20px}}
 .obsb{border:0;cursor:pointer;font:inherit;font-size:12px;min-height:0}
-</style>
+details.mais>summary::-webkit-details-marker{display:none}details.mais[open]>summary{opacity:.7}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -180,6 +180,7 @@ const REPAROS=[
  [/RESS[OU]N[ÂA]NCIA|RESSUNANCIA/,'Diagnóstico de ruído ao arrancar (escape/apoios)',20,150,40,100],
  [/SINISTR|ACIDENTAD|N[ÃA]O TRABALHA|RODA LIVRE|IMPOSS[IÍ]VEL FAZER AVALIA|ESTÁTICO|POR IDENTIFICAR|MOTOR: MAU|IMPOSSIBILIDADE VER/,'GRAVE',0,0,0,0]
 ];
+function maisSum(o,r,m){const it=repItens(r),p=o&&o.problema;const bits=[];if(it.length||p)bits.push(`<span style="color:#9a6700">⚠️ tem coisas para arrumar${r&&r.media?` (~${eurI(r.media)})`:''}</span>`);if(m&&m.decisao)bits.push(`<span style="color:${decCor(m.decisao)}">🎯 ${/^Licitar/.test(m.decisao)?'licitar':/^Oferecer só/.test(m.decisao)?'só a base':/^Base ainda/.test(m.decisao)?'base a definir':'não licitar'}</span>`);return `<summary style="cursor:pointer;font-size:13px;padding:4px 0;list-style:none">▸ <b>Ver detalhes</b>${bits.length?' · '+bits.join(' · '):''}</summary>`}
 function repItens(r){return r&&Array.isArray(r.itens)?r.itens:[]}
 const eurI=v=>v==null||isNaN(+v)?'—':Math.round(v).toLocaleString('pt-PT')+' €';
 function repBtn(r,id){const it=repItens(r);if(!it.length&&!(r&&r.grave))return '';return `<button type="button" class="tag repbtn" data-rep="${id}" style="background:rgba(240,165,0,.14);color:#8a5a00;border:1px solid rgba(240,165,0,.45);cursor:pointer">🔧 ${it.length} ${it.length===1?'coisa':'coisas'} a arrumar · ~${eurI(r.media)}${r.grave?' ⚠️':''}</button>`}
@@ -238,9 +239,10 @@ function aplicar(ls,f){let L=ls.filter(l=>{if(f.q&&!(l.carro+' '+l.lote).toLower
 function cardLote(l){const c=conta(l,l.valor_base),fav=S.fav.includes(l.id),N=NOTA[l.nota];return `<article class="lot${l.top?' top':''}" data-lote="${l.id}">
  <div class="ph">${l.img?`<img src="${esc(l.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>🚗</span><span class="n">${esc(l.lote)}</span><button class="fav" data-fav="${l.id}" title="Favorito">${fav?'⭐':'☆'}</button>${l.top?'<span class="tp tag t-gold">🏆 Top 20</span>':''}</div>
  <div class="lb"><h3>${esc(l.carro)}</h3><div class="sub">${[l.ano,kmf(l.km),l.combustivel,l.caixa].filter(Boolean).map(esc).join(' · ')}</div>
- <div class="nums"><div><span>Valor base</span><b>${l.valor_base==null?'<small>a definir no leilão</small>':money(l.valor_base,l.pais)}</b></div><div><span>Revenda estimada</span><b>${money(l.venda_estimada,l.pais)}</b></div><div><span>Resultado pagando a base</span><b class="${c.lucro>=0?'pos':'neg'}">${c.lucro==null||l.valor_base==null?'—':money(c.lucro,l.pais)}</b></div><div><span>Lance máximo</span><b>${l.lance_max!=null&&+l.lance_max===0?'<small style="color:var(--red,#c62828)">não compensa</small>':money(l.lance_max,l.pais)}</b></div>${(()=>{const L=+l.lance_max;if(!(L>0)||l.venda_estimada==null)return '';const cm=conta(l,L);return `<div><span>Resultado no lance máx.</span><b class="${cm.lucro>=0?'pos':'neg'}">${money(cm.lucro,l.pais)}</b></div>`})()}</div>
- <div class="row" style="gap:6px">${N?`<span class="tag ${N[1]}">${N[0]}</span>`:''}${c.roi!=null&&l.valor_base!=null?`<span class="tag t-blue">ROI ${pct(c.roi)}</span>`:''}${obsTag(l)}${repBtn(l.rep,l.id)}${l.venda_estimada==null?'<span class="tag t-mut">⏳ análise pendente</span>':''}${l.preco_vendido?`<span class="tag t-mut">vendido ${money(l.preco_vendido,l.pais)}</span>`:''}</div>${mercLine(l.merc,l.id)}
- ${l.avisos?`<div class="av">${esc(String(l.avisos).replace(/^IA:\s*/,''))}</div>`:''}</div></article>`}
+ <div class="nums"><div><span>Valor base</span><b>${l.valor_base==null?'<small>a definir no leilão</small>':money(l.valor_base,l.pais)}</b></div><div><span>Revenda estimada</span><b>${money(l.venda_estimada,l.pais)}</b></div><div><span>Resultado final na base</span><b class="${c.lucro>=0?'pos':'neg'}">${c.lucro==null||l.valor_base==null?'—':money(c.lucro,l.pais)}</b></div><div><span>Lance máximo</span><b>${l.lance_max!=null&&+l.lance_max===0?'<small style="color:var(--red,#c62828)">não compensa</small>':money(l.lance_max,l.pais)}</b></div>${(()=>{const L=+l.lance_max;if(!(L>0)||l.venda_estimada==null)return '';const cm=conta(l,L);return `<div><span>Resultado final no lance máx.</span><b class="${cm.lucro>=0?'pos':'neg'}">${money(cm.lucro,l.pais)}</b></div>`})()}</div>
+ <div class="row" style="gap:6px">${N?`<span class="tag ${N[1]}">${N[0]}</span>`:''}${l.venda_estimada==null?'<span class="tag t-mut">⏳ análise pendente</span>':''}${l.preco_vendido?`<span class="tag t-mut">vendido ${money(l.preco_vendido,l.pais)}</span>`:''}</div>
+ <details class="mais">${maisSum(l.obs,l.rep,l.merc)}<div class="row" style="gap:6px;margin-top:4px">${c.roi!=null&&l.valor_base!=null?`<span class="tag t-blue">ROI ${pct(c.roi)}</span>`:''}${obsTag(l)}${repBtn(l.rep,l.id)}</div>${mercLine(l.merc,l.id)}
+ ${l.avisos?`<div class="av">${esc(String(l.avisos).replace(/^IA:\s*/,''))}</div>`:''}</details></div></article>`}
 function vLotes(lei){if(!lei){S.lei=null;return vLeiloes()}const p=lei.pais,f=filtrosDe(p),todos=S.lotes.filter(x=>x.leilao_id===lei.id),L=aplicar(todos,f);
  const combs=[...new Set(todos.map(x=>x.combustivel).filter(Boolean))];
  return `<button class="sm" data-voltar>← Leilões</button><h1 style="margin-top:8px">${PAISES[p]?.f||''} ${esc(lei.casa)} · ${esc(lei.nome)}</h1>
@@ -274,6 +276,7 @@ function detalhe(l){const lei=S.leiloes.find(x=>x.id===l.leilao_id)||{};const dr
  <p class="sub" style="margin:0">${[l.ano,kmf(l.km),l.combustivel,l.caixa].filter(Boolean).map(esc).join(' · ')}</p>
  <div class="row" style="gap:6px;margin:8px 0">${N?`<span class="tag ${N[1]}">${N[0]}</span>`:''}${l.top?'<span class="tag t-gold">🏆 Top 20</span>':''}</div>
  ${l.avisos?`<p style="margin:6px 0;background:var(--br2);padding:8px 10px;border-radius:10px;font-size:14px">${esc(String(l.avisos).replace(/^IA:\s*/,''))}</p>`:''}${l.estado?`<p class="sub" style="margin:4px 0">Estado (ficha): ${esc(l.estado)}</p>`:''}
+ ${(()=>{const B=l.valor_base==null?null:+l.valor_base,M=+l.lance_max,cel=(t,v)=>{if(v==null||!(v>0)||l.venda_estimada==null)return `<div class="card" style="flex:1;min-width:150px;margin:0"><div class="sub">${t}</div><b>—</b></div>`;const k=conta(l,v);return `<div class="card" style="flex:1;min-width:150px;margin:0"><div class="sub">${t}</div><div style="font-size:13px">paga ${money(v,p)}</div><b class="${k.lucro>=0?'pos':'neg'}" style="font-size:22px">${money(k.lucro,p)}</b><div class="sub">ROI ${pct(k.roi)}</div></div>`};return `<div class="row" style="gap:8px;margin-top:10px;align-items:stretch">${cel('💚 Resultado final se pagar a BASE',B)}${cel('🔝 Resultado final se pagar o LANCE MÁXIMO',M)}</div>`})()}
  <label style="margin-top:10px">Simular meu lance (${(PAISES[p]||{}).cur||''})<input id="lance" type="number" inputmode="numeric" value="${esc(lance??'')}"></label>
  <div class="card" style="margin-top:10px"><div class="ln"><span>Lance</span><b>${money(c.L,p)}</b></div><div class="ln"><span>Comissão da leiloeira</span><b>${money(c.com,p)}</b></div>${c.ivaC?`<div class="ln"><span>IVA sobre a comissão</span><b>${money(c.ivaC,p)}</b></div>`:''}<div class="ln"><span>Documentos, preparação e taxas</span><b>${money(c.fixos,p)}</b></div><div class="ln"><span>Reparos previstos</span><b>${money(c.rep,p)}</b></div><div class="ln"><span><b>Custo total</b></span><b>${money(c.custo,p)}</b></div>
  <div class="ln"><span>Revenda estimada</span><b>${money(c.V,p)}</b></div>${c.ivaM?`<div class="ln"><span>IVA sobre a margem na venda</span><b>${money(c.ivaM,p)}</b></div>`:''}<div class="ln"><span><b>Lucro previsto</b></span><b class="${c.lucro>=0?'pos':'neg'}" style="font-size:20px">${money(c.lucro,p)}</b></div><div class="ln"><span>ROI</span><b>${pct(c.roi)}</b></div></div>
@@ -302,6 +305,7 @@ document.addEventListener('click',async e=>{const t=e.target,b=(s)=>t.closest(s)
  if((x=b('[data-pais]'))){S.pais=x.dataset.pais;render();return}
  if((x=b('[data-lei]'))){S.lei=x.dataset.lei;render();window.scrollTo(0,0);return}
  if(b('[data-voltar]')){S.lei=null;render();return}
+ if(b('details.mais'))return;
  if((x=b('[data-lote]'))){const l=S.lotes.find(l=>l.id===x.dataset.lote);if(l)detalhe(l);return}
  if(b('[data-ftop]')){const p=(S.leiloes.find(l=>l.id===S.lei)||{}).pais;S.filtros[p]={...filtrosDe(p),top:!filtrosDe(p).top};salvarPrefs();S.keepScroll=true;render();return}
  if(b('[data-fmais]')){S.fmais=!S.fmais;S.keepScroll=true;render();return}

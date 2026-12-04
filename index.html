@@ -48,7 +48,8 @@ h1{font-size:22px;margin:4px 0 2px}h2{font-size:18px;margin:0 0 8px}
 .lei .cd{margin-left:auto;text-align:right;font-weight:700;color:var(--br);font-size:13px;flex:none;max-width:80px}
 .lei.past{opacity:.6}
 .lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.lot{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.lot{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;position:relative}
+.carimbo{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) rotate(-11deg);z-index:4;pointer-events:none;padding:5px 16px 6px;border:4px solid;border-radius:10px;text-align:center;font:900 22px/1.05 Inter,system-ui,sans-serif;letter-spacing:2px;background:rgba(255,255,255,.88);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 4px 14px rgba(0,0,0,.2);white-space:nowrap}.carimbo span{display:block;font-size:18px;letter-spacing:1px;margin-top:2px}.carimbo.cv{color:#17803d;border-color:#17803d}.carimbo.cn{color:#c62828;border-color:#c62828}.carimbo.pa{animation:carpa .5s cubic-bezier(.2,1.5,.4,1)}@keyframes carpa{0%{transform:translate(-50%,-50%) rotate(-11deg) scale(2.6);opacity:0}100%{transform:translate(-50%,-50%) rotate(-11deg) scale(1);opacity:1}}
 .lot.top{border:2px solid var(--gold)}
 .ph{position:relative;aspect-ratio:16/10;background:#e9e2de;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover}
@@ -264,7 +265,9 @@ function aplicar(ls,f){let L=ls.filter(l=>{if(f.q&&!(l.carro+' '+l.lote).toLower
   if(f.comb&&!String(l.combustivel||'').toLowerCase().includes(f.comb.toLowerCase()))return false;if(f.caixa&&!String(l.caixa||'').toLowerCase().startsWith(f.caixa.toLowerCase().slice(0,4)))return false;if(f.nota&&l.nota!==f.nota)return false;if(f.prob==='ok'&&!(l.obs&&!l.obs.problema))return false;if(f.prob==='obs'&&!(l.obs&&l.obs.problema))return false;if(f.top&&!l.top)return false;if(f.novos&&!ehNovo(l))return false;return true});
  const k={lote:l=>+String(l.lote).replace(/\D/g,'')||0,roi:l=>-(conta(l,l.valor_base).roi??-9),lucro:l=>-(conta(l,l.valor_base).lucro??-1e9),preco:l=>+l.valor_base||1e12,ano:l=>-(+l.ano||0),km:l=>+l.km||1e12}[f.ord]||(l=>0);
  return L.sort((a,b)=>k(a)-k(b))}
-function cardLote(l){const c=conta(l,l.valor_base),fav=S.fav.includes(l.id),N=NOTA[l.nota];return `<article class="lot${l.top?' top':''}" data-lote="${l.id}">
+window.__cvis=window.__cvis||new Set();setTimeout(()=>{window.__cpronto=true},4000);
+function carimbo(l){const v=l.preco_vendido!=null&&l.preco_vendido!=='';const n=!v&&l.sem_lance;if(!v&&!n)return '';const k=l.id+(v?'v'+l.preco_vendido:'n');const novo=window.__cpronto&&!window.__cvis.has(k);window.__cvis.add(k);return `<div class="carimbo ${v?'cv':'cn'}${novo?' pa':''}">${v?'VENDIDO':'NÃO VENDIDO'}${v?`<span>${money(l.preco_vendido,l.pais)}</span>`:''}</div>`}
+function cardLote(l){const c=conta(l,l.valor_base),fav=S.fav.includes(l.id),N=NOTA[l.nota];return `<article class="lot${l.top?' top':''}" data-lote="${l.id}">${carimbo(l)}
  <div class="ph" data-gal="${l.id}">${(l.fotos&&l.fotos.length>1)?`<span class="tag" style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 6px;border-radius:8px">📷 ${l.fotos.length}</span>`:""}${l.img?`<img src="${esc(l.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>🚗</span><span class="n">${esc(l.lote)}</span><button class="fav" data-fav="${l.id}" title="Favorito">${fav?'⭐':'☆'}</button>${l.top?'<span class="tp tag t-gold">🏆 Top 20</span>':''}</div>
  <div class="lb"><h3>${esc(l.carro)}</h3><div class="sub">${[l.ano,kmf(l.km),l.combustivel,l.caixa].filter(Boolean).map(esc).join(' · ')}</div>
  <div class="nums"><div><span>Valor base</span><b>${l.valor_base==null?'<small>a definir no leilão</small>':money(l.valor_base,l.pais)}</b></div><div><span>Lance máximo</span><b>${l.lance_max!=null&&+l.lance_max===0?'<small style="color:var(--red,#c62828)">não compensa</small>':money(l.lance_max,l.pais)}</b></div><div><span>Resultado final na base</span><b class="${c.lucro>=0?'pos':'neg'}">${c.lucro==null||l.valor_base==null?'—':money(c.lucro,l.pais)}</b></div><div><span>Resultado final no lance máx.</span>${(()=>{const L=+l.lance_max;if(!(L>0)||l.venda_estimada==null)return '<b>—</b>';const cm=conta(l,L);return `<b class="${cm.lucro>=0?'pos':'neg'}">${money(cm.lucro,l.pais)}</b>`})()}</div><div style="grid-column:1/-1"><span>Revenda estimada</span><b>${money(l.venda_estimada,l.pais)}</b></div></div>
@@ -434,7 +437,7 @@ document.addEventListener('click',async e=>{const t=e.target,b=(s)=>t.closest(s)
 
 sb.auth.onAuthStateChange((ev,sess)=>{const antes=!!S.sess;S.sess=sess;if(sess&&!antes){S.loginMsg='';carregar()}else if(!sess){S.me=null;render()}});
 sb.auth.getSession().then(({data})=>{S.sess=data.session;if(S.sess)carregar();else render()});
-setInterval(()=>{if(S.sess&&document.visibilityState==='visible'&&!$('#ov.on'))carregar(true)},60000);
+let __tick=0;setInterval(()=>{__tick++;const ao=(S.leiloes||[]).some(x=>{const t=new Date(x.data_hora).getTime(),n=Date.now();return t-n<15*60e3&&n-t<4*3600e3});if((ao||__tick%6===0)&&S.sess&&document.visibilityState==='visible'&&!$('#ov.on'))carregar(true)},10000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.sess)carregar(true)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
